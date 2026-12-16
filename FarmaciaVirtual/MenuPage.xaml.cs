@@ -48,8 +48,12 @@ public partial class MenuPage : ContentPage
 
     private void UpdateTotal()
     {
-        var total = _medicinas.Sum(m => m.Subtotal);
-        lblTotal.Text = $"Total: ${total:F2}";
+        var subtotal = _medicinas.Sum(m => m.Subtotal);
+        var descuento = subtotal > 50m ? Math.Round(subtotal * 0.05m, 2) : 0m;
+        lblTotal.Text = $"Total: ${subtotal:F2}";
+        lblDescuento.Text = descuento > 0
+            ? $"Descuento aplicado (5%): -${descuento:F2}"
+            : "Descuento (5% por compras > $50): $0.00";
     }
 
     private async void OnGenerarFacturaClicked(object sender, EventArgs e)
@@ -62,15 +66,20 @@ public partial class MenuPage : ContentPage
             return;
         }
 
+        var subtotal = medicinasSeleccionadas.Sum(m => m.Subtotal);
+        var descuento = subtotal > 50m ? Math.Round(subtotal * 0.05m, 2) : 0m;
+        var baseImponible = subtotal - descuento;
+        var impuesto = Math.Round(baseImponible * 0.15m, 2);
+
         var factura = new Factura
         {
             NumeroFactura = $"FAC-{DateTime.Now:yyyyMMddHHmmss}",
             Fecha = DateTime.Now,
-            Subtotal = medicinasSeleccionadas.Sum(m => m.Subtotal),
+            Subtotal = subtotal,
+            Descuento = descuento,
+            Impuesto = impuesto,
+            Total = baseImponible + impuesto
         };
-
-        factura.Impuesto = factura.Subtotal * 0.15m;
-        factura.Total = factura.Subtotal + factura.Impuesto;
 
         var facturaId = await _databaseService.SaveFacturaAsync(factura, medicinasSeleccionadas);
         factura.Id = facturaId;

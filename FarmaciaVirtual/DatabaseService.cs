@@ -23,18 +23,28 @@ namespace FarmaciaVirtual
 
         private async Task SeedDataAsync()
         {
-            var count = await _database.Table<Medicina>().CountAsync();
-            if (count == 0)
+            var medicinasIniciales = new List<Medicina>
             {
-                var medicinas = new List<Medicina>
-                {
-                    new Medicina { Nombre = "Paracetamol",  Precio = 2.50m, Descripcion = "Analgésico",         Stock = 100 },
-                    new Medicina { Nombre = "Ibuprofeno",   Precio = 3.75m, Descripcion = "Antiinflamatorio",   Stock = 80  },
-                    new Medicina { Nombre = "Amoxicilina",  Precio = 8.90m, Descripcion = "Antibiótico",        Stock = 50  },
-                    new Medicina { Nombre = "Aspirina",     Precio = 1.85m, Descripcion = "Analgésico",         Stock = 120 },
-                    new Medicina { Nombre = "Omeprazol",    Precio = 5.60m, Descripcion = "Protector gástrico", Stock = 60  }
-                };
-                await _database.InsertAllAsync(medicinas);
+                new Medicina { Nombre = "Paracetamol",  Precio = 2.50m, Descripcion = "Analgésico",            Stock = 100 },
+                new Medicina { Nombre = "Ibuprofeno",   Precio = 3.75m, Descripcion = "Antiinflamatorio",      Stock = 80  },
+                new Medicina { Nombre = "Amoxicilina",  Precio = 8.90m, Descripcion = "Antibiótico",           Stock = 50  },
+                new Medicina { Nombre = "Aspirina",     Precio = 1.85m, Descripcion = "Analgésico",            Stock = 120 },
+                new Medicina { Nombre = "Omeprazol",    Precio = 5.60m, Descripcion = "Protector gástrico",    Stock = 60  },
+                new Medicina { Nombre = "Loratadina",   Precio = 4.20m, Descripcion = "Antihistamínico",       Stock = 90  },
+                new Medicina { Nombre = "Vitamina C",   Precio = 6.50m, Descripcion = "Suplemento vitamínico", Stock = 110 }
+            };
+
+            var existentes = await _database.Table<Medicina>().ToListAsync();
+            if (existentes.Count == 0)
+            {
+                await _database.InsertAllAsync(medicinasIniciales);
+            }
+            else
+            {
+                var nombresExistentes = new HashSet<string>(existentes.Select(m => m.Nombre), StringComparer.OrdinalIgnoreCase);
+                var faltantes = medicinasIniciales.Where(m => !nombresExistentes.Contains(m.Nombre)).ToList();
+                if (faltantes.Count > 0)
+                    await _database.InsertAllAsync(faltantes);
             }
         }
 

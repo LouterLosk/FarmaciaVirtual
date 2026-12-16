@@ -22,6 +22,7 @@ public partial class FacturaPage : ContentPage
         DetalleCollectionView.ItemsSource = detalles;
 
         lblSubtotal.Text = $"${_factura.Subtotal:F2}";
+        lblDescuento.Text = _factura.Descuento > 0 ? $"-${_factura.Descuento:F2}" : "$0.00";
         lblImpuesto.Text = $"${_factura.Impuesto:F2}";
         lblTotal.Text = $"${_factura.Total:F2}";
     }
